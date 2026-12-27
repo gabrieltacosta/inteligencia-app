@@ -232,6 +232,12 @@ class ControleLetalidade(models.Model):
         ("RESERVADO", "Reservado"),
         ("OUTRA", "Outra"),
     )
+
+    NATUREZA_CHOICES = (
+        ("MDIP", "Morte Decorrente de Intervenção Policial - MDIP"),
+        ("LCDIP", "Lesão Corporal Decorrente de Intervenção Policial - LCDIP"),
+        ("OUTRA", "Outra"),
+    )
     
     id = models.CharField(primary_key=True, default=generate_cuid, editable=False, max_length=50)
     policial = models.ForeignKey(
@@ -279,7 +285,7 @@ class ControleLetalidade(models.Model):
     bopm = models.CharField(max_length=60, blank=True, null=True, verbose_name="BOPM")
     bopc = models.CharField(max_length=60, blank=True, null=True, verbose_name="BOPC")
     procedimentos_internos = models.TextField(blank=True, null=True, verbose_name="Procedimentos Internos")
-    natureza = models.CharField(max_length=200, verbose_name="Natureza")
+    natureza = models.CharField(max_length=100, choices=NATUREZA_CHOICES, verbose_name="Natureza")
     disparos_policial = models.PositiveIntegerField(default=0, verbose_name="Disparos Efetuados pelo Policial")
     disparos_infrator = models.PositiveIntegerField(default=0, verbose_name="Disparos Efetuados pelo Infrator")
     pm_envolvido = models.TextField(
