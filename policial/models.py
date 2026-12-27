@@ -219,3 +219,114 @@ class ConstaQue(models.Model):
             compress_and_convert_to_webp(self.imagem, max_width=400, quality=85, is_avatar=False)
 
         super().save(*args, **kwargs)
+
+
+class ControleLetalidade(models.Model):
+
+    MODALIDADE_CHOICES = (
+        ("RP", "Radiopatrulhamento"),
+        ("FT", "Força Tática"),
+        ("ROCAM", "ROCAM"),
+        ("TRANSITO", "Trânsito"),
+        ("PRV", "Policiamento Rodoviário"),
+        ("RESERVADO", "Reservado"),
+        ("OUTRA", "Outra"),
+    )
+    
+    id = models.CharField(primary_key=True, default=generate_cuid, editable=False, max_length=50)
+    policial = models.ForeignKey(
+        PlanoChamada,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="controles_letalidade",
+        verbose_name="Policial (Plano de Chamada)",
+    )
+    post_grad = models.ForeignKey(PostGrad, on_delete=models.PROTECT, verbose_name="Post/Grad")
+    re = models.CharField(max_length=9, validators=[validar_re], verbose_name="R.E.")
+    nome_guerra = models.CharField(max_length=50, verbose_name="Nome de Guerra")
+    nome_completo = models.CharField(max_length=100, verbose_name="Nome Completo")
+    subunidade = models.CharField(
+        max_length=5,
+        choices=PlanoChamada.SUBUNIDADE_CHOICES,
+        blank=True,
+        null=True,
+        verbose_name="Subunidade",
+    )
+    imagem = models.ImageField(
+        upload_to=get_policial_upload_image_path,
+        null=True,
+        blank=True,
+        verbose_name="Foto",
+    )
+
+    # 5) a 15) Campos específicos da ocorrência
+    data_ocorrencia = models.DateField(verbose_name="Data da Ocorrência")
+    opm_fato = models.CharField(max_length=120, verbose_name="OPM do Fato")
+    modalidade_policiamento = models.CharField(
+        max_length=30,
+        choices=MODALIDADE_CHOICES,
+        blank=True,
+        null=True,
+        verbose_name="Modalidade de Policiamento",
+    )
+    funcao_na_data = models.CharField(
+        max_length=150,
+        blank=True,
+        null=True,
+        verbose_name="Função que Ocupava na Data da Ocorrência",
+    )
+    bopm = models.CharField(max_length=60, blank=True, null=True, verbose_name="BOPM")
+    bopc = models.CharField(max_length=60, blank=True, null=True, verbose_name="BOPC")
+    procedimentos_internos = models.TextField(blank=True, null=True, verbose_name="Procedimentos Internos")
+    natureza = models.CharField(max_length=200, verbose_name="Natureza")
+    disparos_policial = models.PositiveIntegerField(default=0, verbose_name="Disparos Efetuados pelo Policial")
+    disparos_infrator = models.PositiveIntegerField(default=0, verbose_name="Disparos Efetuados pelo Infrator")
+    pm_envolvido = models.TextField(
+        blank=True,
+        null=True,
+        verbose_name="PM Envolvido na Ocorrência – Posto/RE/Nome",
+    )
+    observacao = models.TextField(blank=True, null=True, verbose_name="Observações")
+
+    incluir_plano_chamada = models.BooleanField(
+        default=False,
+        verbose_name="Incluir no Plano de Chamada",
+        help_text="Marque para criar automaticamente um registro vinculado no Plano de Chamada."
+    )
+
+    created_at = models.DateField(auto_now_add=True, verbose_name="Criado em")
+    updated_at = models.DateField(auto_now=True, verbose_name="Atualizado em")
+
+    @property
+    def observacao_resumo(self):
+        return self._resumo_campo(self.observacao)
+
+    class Meta:
+        ordering = ["-data_ocorrencia", "post_grad__id"]
+        verbose_name = "Controle de Letalidade"
+        verbose_name_plural = "Controles de Letalidade"
+
+    def __str__(self):
+        return f"{self.post_grad} {self.re} {self.nome_guerra}"
+
+    def save(self, *args, **kwargs):
+        campos_maiusculos = [
+            "re",
+            "nome_guerra",
+            "nome_completo",
+            "opm_fato",
+            "funcao_na_data",
+            "bopm",
+            "bopc",
+            "natureza",
+        ]
+        for campo in campos_maiusculos:
+            valor = getattr(self, campo, None)
+            if valor and isinstance(valor, str):
+                setattr(self, campo, valor.strip().upper())
+
+        if self.imagem and not self.imagem.name.endswith(".webp"):
+            compress_and_convert_to_webp(self.imagem, max_width=400, quality=85, is_avatar=False)
+
+        super().save(*args, **kwargs)
