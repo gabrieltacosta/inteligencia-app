@@ -4,6 +4,8 @@ from django.db.models.signals import post_save, pre_save, post_delete
 from django.dispatch import receiver
 from django.utils import timezone
 from .models import PlanoChamada, ConstaQue, ControleLetalidade
+from datetime import date
+from django.db.models import Q
 
 
 @receiver(post_save, sender=PlanoChamada)
@@ -44,39 +46,19 @@ def sincronizar_controle_letalidade(sender, instance, created, **kwargs):
     if getattr(instance, '_sincronizando', False):
         return
 
-    dados_base = {
-        "post_grad": instance.post_grad,
-        "re": instance.re,
-        "nome_guerra": instance.nome_guerra,
-        "nome_completo": instance.nome_completo,
-        "subunidade": instance.subunidade,
-        "imagem": instance.imagem,
-        "incluir_plano_chamada": True,
-    }
-
-    obj, foi_criado = ControleLetalidade.objects.get_or_create(
+    # Atualiza apenas registros já existentes de ControleLetalidade vinculados ao policial ou RE
+    ControleLetalidade.objects.filter(
+        Q(policial=instance) | Q(re=instance.re)
+    ).update(
         policial=instance,
+        post_grad=instance.post_grad,
         re=instance.re,
-        defaults={
-            **dados_base,
-            "data_ocorrencia": timezone.localdate(),
-            "opm_fato": "A DEFINIR",
-            "natureza": "A DEFINIR",
-        },
+        nome_guerra=instance.nome_guerra,
+        nome_completo=instance.nome_completo,
+        subunidade=instance.subunidade,
+        imagem=instance.imagem.name if instance.imagem else None,
+        incluir_plano_chamada=True,
     )
-
-    if not foi_criado:
-        ControleLetalidade.objects.filter(pk=obj.pk).update(
-            post_grad=instance.post_grad,
-            re=instance.re,
-            nome_guerra=instance.nome_guerra,
-            nome_completo=instance.nome_completo,
-            subunidade=instance.subunidade,
-            imagem=instance.imagem.name if instance.imagem else None,
-            incluir_plano_chamada=True,
-        )
-
-
 
 @receiver(post_save, sender=ConstaQue)
 def sincronizar_plano_chamada(sender, instance, created, **kwargs):
