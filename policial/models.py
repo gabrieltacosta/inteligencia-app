@@ -82,7 +82,8 @@ class PlanoChamada(models.Model):
     telefone = models.CharField(max_length=50, null=True, blank=True, verbose_name="Telefone Residencial")
     recado = models.CharField(max_length=100, null=True, blank=True, verbose_name="Telefones para Recado")
     imagem = models.ImageField(upload_to=get_policial_upload_image_path, null=True, blank=True, verbose_name="Foto")
-    
+    observacao = models.TextField(blank=True, null=True, verbose_name="Observações")
+
     created_at = models.DateField(auto_now_add=True, verbose_name="Criado em")
     updated_at = models.DateField(auto_now=True, verbose_name="Atualizado em")
 
@@ -103,6 +104,7 @@ class PlanoChamada(models.Model):
             'complemento',
             'bairro',
             'municipio',
+            'observacao',
         ]
 
         for campo in campos_maiusculos:

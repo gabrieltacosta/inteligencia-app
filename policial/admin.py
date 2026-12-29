@@ -79,7 +79,7 @@ def exportar_pdf(modeladmin, request, queryset):
 @admin.register(PlanoChamada)
 class PlanoChamadaAdmin(ImportExportModelAdmin):
     resource_classes = [PlanoChamadaResource]
-    list_display = ('foto', 'post_grad', 're_sem_digito', 'nome_guerra', 'nome_completo', 'subunidade', 'logradouro', 'numero', 'complemento', 'bairro', "municipio", "uf", "celulares", "telefone", "recado", "updated_at")
+    list_display = ('foto', 'post_grad', 're_sem_digito', 'nome_guerra', 'nome_completo', 'subunidade', 'logradouro', 'numero', 'complemento', 'bairro', "municipio", "uf", "celulares", "telefone", "recado", "observacao", "updated_at")
     list_display_links = ('re_sem_digito',)
     search_fields = ('re', 'nome_guerra', 'nome_completo')
     list_filter = ('post_grad', 'subunidade', 'situacao')
@@ -123,7 +123,7 @@ class CostaQueAdmin(ImportExportModelAdmin):
     search_fields = ('re', 'nome_guerra', 'nome_completo', "consulta", "p2", "jd")
     list_filter = ('conduta', 'subunidade', 'post_grad')
     autocomplete_fields = ('policial',)
-    ordering = ('post_grad',)
+    ordering = ('post_grad__id', 're')
     list_per_page = 25
 
     class Media:
